@@ -38,6 +38,9 @@ void ILBM_unpackByteRun(ILBM_Image *image)
         unsigned int count = 0;
         IFF_Long readBytes = 0;
 
+        /* This value checks whether an overflow was detected due to faulty data */
+        IFF_Bool overflow = FALSE;
+
         /* Allocate decompressed chunk attributes */
 
         IFF_Long chunkSize = ILBM_calculateRowSize(image) * image->bitMapHeader->h * image->bitMapHeader->nPlanes;
@@ -56,9 +59,15 @@ void ILBM_unpackByteRun(ILBM_Image *image)
 
                 for(i = 0; i < byte + 1; i++)
                 {
-                    decompressedChunkData[count] = body->chunkData[readBytes];
+                    if(count < chunkSize) /* Make sure that we never exceed the chunk size */
+                    {
+                        decompressedChunkData[count] = body->chunkData[readBytes];
+                        count++;
+                    }
+                    else
+                        overflow = TRUE;
+
                     readBytes++;
-                    count++;
                 }
             }
             else if(byte >= -127 && byte <= -1) /* Replicate the next byte, -byte + 1 times */
@@ -71,13 +80,21 @@ void ILBM_unpackByteRun(ILBM_Image *image)
 
                 for(i = 0; i < -byte + 1; i++)
                 {
-                    decompressedChunkData[count] = ubyte;
-                    count++;
+                    if(count < chunkSize) /* Make sure that we never exceed the chunk size */
+                    {
+                        decompressedChunkData[count] = ubyte;
+                        count++;
+                    }
+                    else
+                        overflow = TRUE;
                 }
             }
             else
                 IFF_error("Unknown byte run encoding byte!\n");
         }
+
+        if(overflow)
+            IFF_error("The data stream exceeds the decompressed chunk size! This should not be happening!\n");
 
         /* Free the compressed chunk data */
         free(body->chunkData);

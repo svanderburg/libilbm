@@ -1,6 +1,6 @@
-check_PROGRAMS = writesimpleilbm writesimpleilbm-padded readsimpleilbm checkilbm writesimplepbm readsimplepbm writesimpleacbm readsimpleacbm interleave byterun
+check_PROGRAMS = writesimpleilbm writesimpleilbm-padded readsimpleilbm checkilbm writesimplepbm readsimplepbm writesimpleacbm readsimpleacbm interleave byterun byterun-overflow1 byterun-overflow2
 
-noinst_HEADERS = simpleilbmdata.h simplepbmdata.h simpleacbmdata.h
+noinst_HEADERS = faultyilbmdatatest.h simpleilbmdata.h simplepbmdata.h simpleacbmdata.h
 
 writesimpleilbm_SOURCES = simpleilbmdata.c writesimpleilbm.c
 writesimpleilbm_LDADD = ../src/libilbm/libilbm.la $(LIBIFF_LIBS)
@@ -42,6 +42,14 @@ byterun_SOURCES = byterun.c
 byterun_LDADD = ../src/libilbm/libilbm.la $(LIBIFF_LIBS)
 byterun_CFLAGS = -I../src/libilbm $(LIBIFF_CFLAGS)
 
-TESTS = writesimpleilbm writesimpleilbm-padded readsimpleilbm writesimplepbm readsimplepbm writesimpleacbm readsimpleacbm interleave-simple.sh interleave-simple-padded.sh byterun-simple.sh byterun-simple-padded.sh
+byterun_overflow1_SOURCES = faultyilbmdatatest.c byterun-overflow1.c
+byterun_overflow1_LDADD = ../src/libilbm/libilbm.la $(LIBIFF_LIBS)
+byterun_overflow1_CFLAGS = -I../src/libilbm $(LIBIFF_CFLAGS)
+
+byterun_overflow2_SOURCES = faultyilbmdatatest.c byterun-overflow2.c
+byterun_overflow2_LDADD = ../src/libilbm/libilbm.la $(LIBIFF_LIBS)
+byterun_overflow2_CFLAGS = -I../src/libilbm $(LIBIFF_CFLAGS)
+
+TESTS = writesimpleilbm writesimpleilbm-padded readsimpleilbm writesimplepbm readsimplepbm writesimpleacbm readsimpleacbm interleave-simple.sh interleave-simple-padded.sh byterun-simple.sh byterun-simple-padded.sh byterun-overflow1 byterun-overflow2
 
 EXTRA_DIST = interleave-simple.sh interleave-simple-padded.sh byterun-simple.sh byterun-simple-padded.sh
